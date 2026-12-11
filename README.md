@@ -1,4 +1,4 @@
-# Advanced Sky Fighter Jet and Drone Detector — v3.0 Real-World Edition
+# Advanced Sky Fighter Jet and Drone Detector — v4.0 Accuracy Edition
 
 Real-time object detection and tracking system for identifying fighter
 jets and drones from a webcam feed. It combines **YOLOv8** object
@@ -9,6 +9,25 @@ full event logging — an interactive sky surveillance simulation.
 Built by **Shiboshree Roy**.
 
 ## Features
+
+### v4.0 Accuracy Edition
+- **🎯 Real SORT tracker** (`sky_detector/sort_tracker.py`) — Bewley et al.
+  2016: 7-dim Kalman state, IoU + Hungarian association, per-class tuning
+  for fast jets vs erratic drones, label gating, two-stage recovery.
+  Benchmark: **MOTA 0.89, recall 0.90** under detector noise/occlusion
+  (`python tools/evaluate.py`)
+- **🗂 Many real datasets** (`datasets/registry.json`) — Air Military
+  Vehicle (74 aircraft types), Military Aircraft Detection (102 types),
+  DUT Anti-UAV (10k), Drone-vs-Bird, Anti-UAV thermal, Det-Fly,
+  VisDrone, UAVDT, AI-TOD + merge tool (`tools/download_datasets.py`)
+- **🧪 Synthetic dataset generator** (`tools/generate_dataset.py`) —
+  unlimited labelled Jet/Drone/Bird images, all weathers/scales;
+  300-image sample included, generate 10,000+ for training
+- **🏋 Training pipeline** (`tools/train.py`) — yolov8m/l/x, imgsz
+  1024-1280, mosaic/mixup/copy-paste, ONNX export
+- **🔍 Tiled inference** for tiny distant drones (SAHI-style)
+- **📐 ACCURACY.md** — honest accuracy design: why 100% is impossible
+  and how real systems get as close as physics allows
 
 ### v3.0 Real-World Edition
 - **📷 IP camera RTSP** source (`rtsp://user:pass@192.168.1.10:554/stream`)
@@ -122,7 +141,7 @@ sky-fighter-drone-detector/
 │   ├── storage.py           # SQLite audit database
 │   ├── alerts.py            # webhook + sound alerts
 │   └── gui.py               # Tkinter GUI, radar, capture thread
-├── tests/test_detector.py   # 29 headless tests
+├── tests/test_detector.py   # 34 headless tests
 ├── logs/                    # sky_detector.log + exported event CSVs
 └── screenshots/             # captured frames
 ```
@@ -137,7 +156,7 @@ and run — no code changes needed.
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v   # 29 tests, no GUI/webcam needed
+python -m unittest discover -s tests -v   # 34 tests, no GUI/webcam needed
 python main.py --headless-demo 300
 ```
 
