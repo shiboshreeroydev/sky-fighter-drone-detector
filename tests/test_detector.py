@@ -381,3 +381,13 @@ class TestSortAndDatasetV4(unittest.TestCase):
         self.assertEqual(map_class("drone"), 1)
         self.assertEqual(map_class("bird"), 2)
         self.assertIsNone(map_class("car"))
+
+    def test_shipped_dataset_yaml_is_portable(self):
+        # data.yaml must not embed this machine's absolute path, or
+        # training breaks on Windows / any other PC. With no `path:`,
+        # Ultralytics uses the yaml's own folder as dataset root.
+        from pathlib import Path
+        text = Path("datasets/synthetic/data.yaml").read_text()
+        self.assertNotIn("/home/", text)
+        self.assertNotIn(":\\\\", text)
+        self.assertIn("train: images/train", text)
