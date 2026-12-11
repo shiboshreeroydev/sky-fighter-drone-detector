@@ -50,6 +50,43 @@ class YoloDetector:
             log.info("YOLO model loaded.")
         return self._model
 
+    def detect_tiled(self, frame_rgb: np.ndarray, tile: int = 640,
+                     overlap: float = 0.25) -> list[Detection]:
+        """SAHI-style sliced inference: YOLO on overlapping tiles so a
+        20px drone in a 4K frame becomes large in its tile. Merged
+        with NMS. Big accuracy win for distant drones."""
+        h, w = frame_rgb.shape[:2]
+        if max(h, w) <= tile:
+            return self.detect(frame_rgb)
+        step = int(tile * (1 - overlap))
+        all_dets: list[Detection] = []
+        ys = sorted(set(list(range(0, max(1, h - tile + 1), step)) + [max(0, h - tile)]))
+        xs = sorted(set(list(range(0, max(1, w - tile + 1), step)) + [max(0, w - tile)]))
+        for y0 in ys:
+            for x0 in xs:
+                crop = frame_rgb[y0:y0 + tile, x0:x0 + tile]
+                for d in self.detect(crop):
+                    all_dets.append(Detection(
+                        d.x1 + x0, d.y1 + y0, d.x2 + x0, d.y2 + y0,
+                        d.label, d.confidence, d.class_id))
+        all_dets.sort(key=lambda d: -d.confidence)
+        kept: list[Detection] = []
+        for d in all_dets:
+            dup = False
+            for k in kept:
+                if k.label != d.label:
+                    continue
+                ix = max(0.0, min(d.x2, k.x2) - max(d.x1, k.x1))
+                iy = max(0.0, min(d.y2, k.y2) - max(d.y1, k.y1))
+                inter = ix * iy
+                union = d.area + k.area - inter
+                if union > 0 and inter / union > 0.5:
+                    dup = True
+                    break
+            if not dup:
+                kept.append(d)
+        return kept
+
     def detect(self, frame_rgb: np.ndarray) -> list[Detection]:
         if not self.available:
             return []
