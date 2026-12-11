@@ -8,3 +8,7 @@ screenshots/*.png
 evidence/
 logs/*.db
 *.db
+datasets/synthetic/
+datasets/merged/
+runs/
+*.onnx
