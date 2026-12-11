@@ -1,0 +1,7 @@
+# Core (Demo mode + GUI + tracking) — numpy and Pillow only
+numpy>=1.24
+Pillow>=10.0
+
+# Real webcam/video detection with YOLOv8
+opencv-python>=4.8
+ultralytics>=8.0

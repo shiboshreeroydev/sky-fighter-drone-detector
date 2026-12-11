@@ -1,0 +1,1 @@
+{"_comment":"Class mapping from the project description: YOLO class 0 = Jet, class 2 = Drone (proxy). If you train a custom jet/drone model, set its class ids here and point 'model' at your weights file.","class_map":{"0":"Jet","2":"Drone"},"confidence":0.35,"model":"yolov8n.pt"}
