@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 from .models import Detection, Event, Track
-from .tracker import SortTracker
+from .sort_tracker import SortTracker
 
 log = logging.getLogger("sky_detector.engine")
 
@@ -194,6 +194,8 @@ class SurveillanceEngine:
     def _damage(self, target: Track, damage: int, weapon: str,
                 score_factor: float = 1.0) -> Event:
         target.hp -= damage
+        if hasattr(self.tracker, 'hp_map'):
+            self.tracker.hp_map[target.track_id] = target.hp
         tx, ty = target.center
         self.explosions.append({"x": tx, "y": ty, "born": time.time(),
                                 "label": target.label})

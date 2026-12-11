@@ -72,7 +72,7 @@ def make_handler(engine, token: str = ""):
             snap = snapshot(engine)
             if path in ("/", "/status"):
                 self._send_json({"service": "Sky Fighter Jet and Drone Detector",
-                                 "version": "3.0.0", **snap["stats"]})
+                                 "version": "4.0.0", **snap["stats"]})
             elif path == "/tracks":
                 self._send_json({"tracks": snap["tracks"]})
             elif path == "/events":
