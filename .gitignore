@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pt
+logs/*.log
+logs/*.csv
+screenshots/*.png
+.venv/
+evidence/
+logs/*.db
+*.db
