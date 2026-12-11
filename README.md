@@ -1,4 +1,4 @@
-# Advanced Sky Fighter Jet and Drone Detector — v2.0 Power Pack
+# Advanced Sky Fighter Jet and Drone Detector — v3.0 Real-World Edition
 
 Real-time object detection and tracking system for identifying fighter
 jets and drones from a webcam feed. It combines **YOLOv8** object
@@ -9,6 +9,24 @@ full event logging — an interactive sky surveillance simulation.
 Built by **Shiboshree Roy**.
 
 ## Features
+
+### v3.0 Real-World Edition
+- **📷 IP camera RTSP** source (`rtsp://user:pass@192.168.1.10:554/stream`)
+  with auto-reconnect, plus webcam index support — not just a laptop webcam
+- **🚫 Restricted zones** — draw polygon zones in `config.json`; entering one
+  fires an ALERT (zone drawn red on the feed)
+- **🔢 Counting line** — in/out counts per class (Jet/Drone) as targets cross
+- **🏎 Calibrated speed** in km/h (`pixels_per_meter` in config) + heading
+- **🗄 SQLite audit database** (`logs/sky_detector.db`) — every event and
+  per-second track snapshots, queryable SQL history
+- **🔔 Webhook alerts** — POST JSON to Slack/Discord/Telegram/your server on
+  ALERT/DESTROYED (`webhook_url` in config), optional sound beep
+- **📸 Evidence snapshots** — annotated JPG + JSON metadata auto-saved to
+  `evidence/` on every alert
+- **📡 Live MJPEG stream** at `/stream.mjpg` + `/counts` endpoint +
+  optional **API token auth** (`api_token` in config)
+- **FPS meter** and headless server mode (`python main.py --api 8765`)
+  for running on a Raspberry Pi / mini-PC with no monitor
 
 ### v2.0 Power Pack
 - **3 weapons** — 🔫 Gun (instant, 1 dmg), 🚀 **homing missile** (steering,
@@ -100,9 +118,11 @@ sky-fighter-drone-detector/
 │   ├── tracker.py           # SORT: Kalman filter + IoU association
 │   ├── detector.py          # YOLOv8, motion fallback, Demo Sky simulation
 │   ├── engine.py            # weapons/alerts/analytics/report/CSV export
-│   ├── api.py               # live status API (stdlib http.server)
+│   ├── api.py               # live API + MJPEG stream (stdlib)
+│   ├── storage.py           # SQLite audit database
+│   ├── alerts.py            # webhook + sound alerts
 │   └── gui.py               # Tkinter GUI, radar, capture thread
-├── tests/test_detector.py   # 23 headless tests
+├── tests/test_detector.py   # 29 headless tests
 ├── logs/                    # sky_detector.log + exported event CSVs
 └── screenshots/             # captured frames
 ```
@@ -117,7 +137,7 @@ and run — no code changes needed.
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v   # 23 tests, no GUI/webcam needed
+python -m unittest discover -s tests -v   # 29 tests, no GUI/webcam needed
 python main.py --headless-demo 300
 ```
 
