@@ -99,7 +99,7 @@ def merge(sources: list[Path], out: Path) -> None:
                 kept += 1
     out.mkdir(parents=True, exist_ok=True)
     (out / "data.yaml").write_text(
-        f"path: {out.resolve()}\ntrain: images/train\nval: images/val\n"
+        "train: images/train\nval: images/val\n"
         "names:\n  0: Jet\n  1: Drone\n  2: Bird\n", encoding="utf-8")
     print(f"\nMerged {kept} images into {out} (dropped {dropped} unmapped boxes)")
     print(f"Train: python tools/train.py --data {out}/data.yaml --model yolov8l.pt")

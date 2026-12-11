@@ -179,7 +179,7 @@ def main() -> int:
         for c, *_ in labels:
             objects[CLASSES[c]] += 1
     (out / "data.yaml").write_text(
-        f"path: {out.resolve()}\ntrain: images/train\nval: images/val\n"
+        "train: images/train\nval: images/val\n"
         f"names:\n" + "".join(f"  {i}: {n}\n" for i, n in enumerate(CLASSES)),
         encoding="utf-8")
     print(f"Generated {args.count} images -> {out}  splits={counts} objects={objects}")
