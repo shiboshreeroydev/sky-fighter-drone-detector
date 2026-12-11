@@ -328,3 +328,56 @@ class TestRealWorldV3(unittest.TestCase):
             self.assertIn("crossing_counts", data)
         finally:
             server.stop()
+
+
+class TestSortAndDatasetV4(unittest.TestCase):
+    def test_real_sort_stable_id_and_velocity(self):
+        from sky_detector.sort_tracker import SortTracker as RealSort
+        tracker = RealSort()
+        ids = set()
+        for i in range(20):
+            tracks = tracker.update([det(100 + i * 9, 200, "Jet")])
+            ids.update(t.track_id for t in tracks)
+        self.assertEqual(len(ids), 1)  # one stable ID, no switches
+        self.assertAlmostEqual(tracks[0].velocity[0], 9, delta=2)
+
+    def test_sort_label_gate(self):
+        from sky_detector.sort_tracker import SortTracker as RealSort
+        tracker = RealSort()
+        for i in range(5):
+            tracker.update([det(300, 200, "Drone", w=44, h=28)])
+        tracks = tracker.update([det(300, 200, "Jet")])
+        self.assertTrue(all(t.label == "Jet" for t in tracks))
+
+    def test_sort_benchmark_mota(self):
+        import sys
+        sys.path.insert(0, "tools")
+        from evaluate import benchmark
+        result = benchmark(seed=7)
+        self.assertGreater(result["MOTA"], 0.85)
+        self.assertLess(result["id_switches"], 30)
+
+    def test_dataset_generator_labels(self):
+        import sys
+        sys.path.insert(0, "tools")
+        import random
+        from generate_dataset import generate_one
+        img, labels = generate_one(random.Random(1), 640)
+        self.assertEqual(img.size, (640, 640))
+        for cls, x, y, w, h in labels:
+            self.assertIn(cls, (0, 1, 2))
+            self.assertTrue(0 <= x <= 1 and 0 <= y <= 1)
+            self.assertTrue(0 < w <= 1 and 0 < h <= 1)
+
+    def test_dataset_registry_and_class_mapping(self):
+        import json
+        from pathlib import Path
+        registry = json.loads(Path("datasets/registry.json").read_text())
+        self.assertGreaterEqual(len(registry["datasets"]), 10)
+        import sys
+        sys.path.insert(0, "tools")
+        from download_datasets import map_class
+        self.assertEqual(map_class("F-16"), 0)
+        self.assertEqual(map_class("drone"), 1)
+        self.assertEqual(map_class("bird"), 2)
+        self.assertIsNone(map_class("car"))
